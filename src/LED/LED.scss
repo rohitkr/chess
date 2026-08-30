@@ -1,0 +1,28 @@
+$DURATION: 0.3s;
+
+
+.blinking-led-red {
+  animation: blink $DURATION step-end infinite;
+}
+
+@keyframes blink {
+  0% {
+    background-color: #ffffff; /* Black */
+  }
+  50% {
+    background-color: #ff0000; /* Red */
+  }
+}
+
+.blinking-led-white {
+  animation: blink2 $DURATION step-end infinite;
+}
+
+@keyframes blink2 {
+  0% {
+    background-color: #0000ff; /* Black */
+  }
+  50% {
+    background-color: #ffffff; /* Red */
+  }
+}

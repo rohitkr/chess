@@ -1,0 +1,33 @@
+:root {
+  /* FIXED: Changed from a hex color to a time value */
+  --duration: 0.4s;
+  --main-padding: 15px;
+}
+
+/* Red Blinking LED */
+.blinking-led-red {
+  animation: blink-red var(--duration) step-end infinite;
+}
+
+@keyframes blink-red {
+  0% {
+    background-color: #ffffff; /* White */
+  }
+  50% {
+    background-color: #ff0000; /* Red */
+  }
+}
+
+/* Blue/White Blinking LED */
+.blinking-led-white {
+  animation: blink-white var(--duration) step-end infinite;
+}
+
+@keyframes blink-white {
+  0% {
+    background-color: #ff0000; /* Blue */
+  }
+  50% {
+    background-color: #ffffff; /* White */
+  }
+}
