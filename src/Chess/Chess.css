@@ -1,0 +1,38 @@
+.react-chess {
+  font-size: 55px;
+  border-radius: 10px;
+  border: 5px solid #333;
+  display: inline-block;
+  margin-top: 10px;
+  user-select: none;
+}
+
+.react-chess .chess-row {
+  display: flex;
+}
+.react-chess .chess-cell {
+  background-color: rgb(227, 205, 175);
+  width: 65px;
+  height: 65px;
+}
+
+.react-chess .chess-cell.dark {
+  background-color: rgb(108, 143, 143);
+}
+
+.react-chess .chess-cell.dark.selected {
+  background-color: rgb(68, 99, 99);
+  font-size: 60px;
+}
+
+.react-chess .chess-cell.selected {
+  background-color: rgb(186, 165, 136);
+  font-size: 60px;
+}
+.react-chess .chess-cell.dark.highlight {
+  background-color: rgb(68, 99, 99);
+}
+
+.react-chess .chess-cell.highlight {
+  background-color: rgb(186, 165, 136);
+}

@@ -1,11 +1,5 @@
-import React, { MouseEventHandler, useState } from "react";
-
-const pieces = [
-  ["♜", "♞", "♝", "♛", "♚", "♝", "♞", "♜"],
-  ["♟", "♟", "♟", "♟", "♟", "♟", "♟", "♟"],
-  ["♙", "♙", "♙", "♙", "♙", "♙", "♙", "♙"],
-  ["♖", "♘", "♗", "♕", "♔", "♗", "♘", "♖"],
-];
+import React, { useState } from "react";
+import "./Chess.css";
 
 const piecesArr: Record<string, string> = {
   BR: "♜",
@@ -21,161 +15,254 @@ const piecesArr: Record<string, string> = {
   WP: "♗",
   WQ: "♔",
   WK: "♕",
+};
 
-  _: "*",
+const board = [
+  ["WR", "WN", "WB", "WK", "WQ", "WB", "WN", "WR"],
+  ["WP", "WP", "WP", "WP", "WP", "WP", "WP", "WP"],
+  [null, null, null, null, null, null, null, null],
+  [null, null, null, null, null, null, null, null],
+  [null, null, null, null, null, null, null, null],
+  [null, null, null, null, null, null, null, null],
+  ["BP", "BP", "BP", "BP", "BP", "BP", "BP", "BP"],
+  ["BR", "BN", "BB", "BK", "BQ", "BB", "BN", "BR"],
+];
+
+const PIECE_MOVEMENT: Record<string, Function> = {
+  WK: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return target && Math.abs(from[0] - cR) < 2 && Math.abs(from[1] - cC) < 2;
+  },
+  BK: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return target && Math.abs(from[0] - cR) < 2 && Math.abs(from[1] - cC) < 2;
+  },
+  WN: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return (
+      target &&
+      ((Math.abs(from[0] - cR) == 2 && Math.abs(from[1] - cC) == 1) ||
+        (Math.abs(from[0] - cR) == 1 && Math.abs(from[1] - cC) == 2))
+    );
+  },
+  BN: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return (
+      target &&
+      ((Math.abs(from[0] - cR) == 2 && Math.abs(from[1] - cC) == 1) ||
+        (Math.abs(from[0] - cR) == 1 && Math.abs(from[1] - cC) == 2))
+    );
+  },
+  WR: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return (
+      (target &&
+        Math.abs(from[0] - cR) !== 0 &&
+        Math.abs(from[1] - cC) === 0) ||
+      (Math.abs(from[1] - cC) !== 0 && Math.abs(from[0] - cR) === 0)
+    );
+  },
+  BR: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return (
+      (target &&
+        Math.abs(from[0] - cR) !== 0 &&
+        Math.abs(from[1] - cC) === 0) ||
+      (Math.abs(from[1] - cC) !== 0 && Math.abs(from[0] - cR) === 0)
+    );
+  },
+  WB: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return target && Math.abs(from[0] - cR) === Math.abs(from[1] - cC);
+  },
+  BB: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return target && Math.abs(from[0] - cR) === Math.abs(from[1] - cC);
+  },
+  WQ: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return (
+      target &&
+      (Math.abs(from[0] - cR) === Math.abs(from[1] - cC) ||
+        (Math.abs(from[0] - cR) !== 0 && Math.abs(from[1] - cC) === 0) ||
+        (Math.abs(from[1] - cC) !== 0 && Math.abs(from[0] - cR) === 0))
+    );
+  },
+  BQ: (
+    from: [number, number],
+    cR: number,
+    cC: number,
+    sPiece: string,
+    tPiece: string,
+  ) => {
+    const target = tPiece ? sPiece[0] !== tPiece[0] : true;
+    return (
+      target &&
+      (Math.abs(from[0] - cR) === Math.abs(from[1] - cC) ||
+        (Math.abs(from[0] - cR) !== 0 && Math.abs(from[1] - cC) === 0) ||
+        (Math.abs(from[1] - cC) !== 0 && Math.abs(from[0] - cR) === 0))
+    );
+  },
 };
 
 export default () => {
-  const board = [
-    // ["WR", "WN", "WB", "WK", "WQ", "WB", "WN", "WR"],
-    // ["WP", "WP", "WP", "WP", "WP", "WP", "WP", "WP"],
-    [null, "WN", null, "WK", null, null, "WN", null],
-    [null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null],
-    [null, "BN", null, "BK", null, null, "BN", null],
-    // ["BP", "BP", "BP", "BP", "BP", "BP", "BP", "BP"],
-    // ["BR", "BN", "BB", "BK", "BQ", "BB", "BN", "BR"],
-  ];
   const [chessBoard, setChessBoard] = useState<(string | null)[][]>(board);
-  const [isWTurn, setIsWTurn] = useState(true);
-  const [wKpos, setWKPos] = useState([0, 3]);
-  const [bKpos, setBKPos] = useState([7, 3]);
-  const [selected, setSelected] = useState<null | [number, number]>(null);
-  const [selectedPiece, setSelectedPiece] = useState("");
+  const [isWhiteTurn, setIsWhiteTurn] = useState(true);
+  const [selectedPiece, setSelectedPiece] = useState<null | string>(null);
+  const [selectedCoordinate, setSelectedCoordinate] = useState<
+    [number | null, number | null]
+  >([null, null]);
 
-  const kingMovement = (row: number, col: number) => {
-    const _chessBoard = chessBoard.map((row) => [...row]);
-    const currPos = isWTurn ? wKpos : bKpos;
-    const currSymbol = isWTurn ? "WK" : "BK";
-    if (isValidMove(selectedPiece, row, col)) {
-      _chessBoard[currPos[0]][currPos[1]] = null;
-      _chessBoard[row][col] = currSymbol;
-      isWTurn ? setWKPos([row, col]) : setBKPos([row, col]);
-      setIsWTurn(!isWTurn);
-      setChessBoard(_chessBoard);
-    }
-  };
-
-  const isValidMove = (piece: string, r: number, c: number) => {
-    const [cRow, cCol] = piece === "WK" ? wKpos : bKpos;
-    const [eRow, eCol] = piece === "WK" ? bKpos : wKpos;
-
-    const validMove = Math.abs(cCol - c) < 2 && Math.abs(cRow - r) < 2;
-    const enemyValidMove = Math.abs(eCol - c) < 2 && Math.abs(eRow - r) < 2;
-
-    return validMove && !enemyValidMove;
-  };
-
-  const selectPiece = (piece: string, row: number, col: number) => {
-    // if prev selected are same
-    const [pSelRow, pSelCol] = selected ? selected : [-1, -1];
-    if (pSelRow === row && pSelCol === col) {
-      setSelected(null);
-      setSelectedPiece("");
-    } else {
-      setSelected([row, col]);
-      setSelectedPiece(piece);
-    }
-  };
-
-  const handleOnClick = (
-    row: number,
-    col: number,
-    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
+  const selectPiece = (
+    currentPiece: string,
+    currRow: number,
+    currCol: number,
+    isWhiteTurn: boolean,
   ) => {
-    // First select the pieces
-    const _selectedPiece = chessBoard[row][col];
-    if (isWTurn) {
-      if (_selectedPiece && /W/.test(_selectedPiece)) {
-        selectPiece(_selectedPiece, row, col);
-      } else {
-        switch (selectedPiece) {
-          case "WK":
-            kingMovement(row, col);
-            setSelected(null);
-            setSelectedPiece("");
-            break;
-        }
-        return;
-      }
-    } else {
-      if (_selectedPiece && /B/.test(_selectedPiece)) {
-        selectPiece(_selectedPiece, row, col);
-      } else {
-        switch (selectedPiece) {
-          case "BK":
-            kingMovement(row, col);
-            setSelected(null);
-            setSelectedPiece("");
-            break;
-        }
-        return;
-      }
+    if (
+      selectedCoordinate[0] === currRow &&
+      selectedCoordinate[1] === currCol
+    ) {
+      setSelectedPiece(null);
+      setSelectedCoordinate([null, null]);
+      return true;
+    }
+
+    if (
+      (isWhiteTurn && /W/.test(currentPiece)) ||
+      (!isWhiteTurn && /B/.test(currentPiece))
+    ) {
+      setSelectedPiece(currentPiece);
+      setSelectedCoordinate([currRow, currCol]);
+      return true;
     }
   };
 
-  const Chess = chessBoard.map((row, rowIndex: number) => (
-    <div style={{ display: "flex" }} key={rowIndex}>
-      {row.map((col, colIndex: number) => {
-        const [sRow, sCol] = selected ? selected : [-1, -1];
-        const isSelected = sRow === rowIndex && sCol === colIndex;
-        const isBlack = (colIndex + rowIndex) % 2;
-        let isHighlightedTarge = false;
+  const handleChessClick = (
+    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
+    currRow: number,
+    currCol: number,
+  ) => {
+    const currentPiece = chessBoard[currRow][currCol];
+    if (
+      currentPiece &&
+      selectPiece(currentPiece, currRow, currCol, isWhiteTurn)
+    ) {
+      return;
+    }
 
-        if (selectedPiece && col === null) {
-          if (selectedPiece === "WK" || selectedPiece === "BK") {
-            isHighlightedTarge = isValidMove(selectedPiece, rowIndex, colIndex);
-          }
-        }
+    const _board = chessBoard.map((row) => [...row]);
+    const validMovementFn = selectedPiece && PIECE_MOVEMENT[selectedPiece];
+    const [oldR, oldC] = selectedCoordinate;
+    if (
+      validMovementFn &&
+      validMovementFn(
+        selectedCoordinate,
+        currRow,
+        currCol,
+        selectedPiece,
+        currentPiece,
+      )
+    ) {
+      if (oldR !== null && oldC !== null) {
+        _board[oldR][oldC] = null;
+      }
+      _board[currRow][currCol] = selectedPiece;
+      setChessBoard(_board);
+      setSelectedPiece(null);
+      setSelectedCoordinate([null, null]);
+      setIsWhiteTurn(!isWhiteTurn);
+    }
+  };
 
-        let backgroundColor = isSelected
-          ? isBlack
-            ? "#4d67a3"
-            : "#d7d0d0"
-          : isBlack
-            ? "#6F85B9"
-            : "#eeeeee";
-        if (isHighlightedTarge) {
-          backgroundColor = isBlack ? "#8ca0d0" : "#d6caca";
-        }
+  const Chess = chessBoard.map((row, rowIndex) => (
+    <div className="chess-row" key={rowIndex}>
+      {row.map((col, colIndex) => {
+        const isDark = (rowIndex + colIndex) % 2;
+        const piece = col && piecesArr[col];
+        const [sRow, sCol] = selectedCoordinate;
+        const isSelected =
+          selectedPiece && rowIndex === sRow && colIndex === sCol;
+
+        const isHighligh =
+          selectedPiece &&
+          PIECE_MOVEMENT[selectedPiece] &&
+          PIECE_MOVEMENT[selectedPiece](
+            selectedCoordinate,
+            rowIndex,
+            colIndex,
+            selectedPiece,
+            col,
+          );
 
         return (
           <div
-            style={{
-              display: "inline-block",
-              fontSize: isSelected ? "58px" : "55px",
-              fontWeight: isSelected ? "bold" : "normal",
-              width: "60px",
-              height: "60px",
-              textAlign: "center",
-              alignContent: "center",
-              cursor: "pointer",
-              backgroundColor: backgroundColor,
-            }}
             key={`${rowIndex}-${colIndex}`}
-            onClick={(event: React.MouseEvent<HTMLDivElement, MouseEvent>) =>
-              handleOnClick(rowIndex, colIndex, event)
-            }
+            className={`chess-cell ${isDark ? "dark" : ""}
+                ${isSelected ? "selected" : ""}
+                ${isHighligh ? "highlight" : ""}`}
+            onClick={(event) => handleChessClick(event, rowIndex, colIndex)}
           >
-            {col !== null ? piecesArr[col] : ""}
+            {piece}
           </div>
         );
       })}
     </div>
   ));
 
-  return (
-    <div
-      style={{
-        border: "10px solid #000",
-        display: "inline-block",
-      }}
-    >
-      {Chess}
-    </div>
-  );
+  return <div className="react-chess">{Chess}</div>;
 };

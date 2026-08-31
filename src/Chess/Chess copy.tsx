@@ -1,67 +1,186 @@
-import React, { MouseEventHandler, useState } from 'react';
+import React, { MouseEventHandler, useState } from "react";
 
-const COUNT = 8;
-const BKing = <span style={{ color: "#000" }}>♔</span>
-const WKing = <span style={{ color: "#9e9b9b" }}>♔</span>
+const pieces = [
+  ["♜", "♞", "♝", "♛", "♚", "♝", "♞", "♜"],
+  ["♟", "♟", "♟", "♟", "♟", "♟", "♟", "♟"],
+  ["♙", "♙", "♙", "♙", "♙", "♙", "♙", "♙"],
+  ["♖", "♘", "♗", "♕", "♔", "♗", "♘", "♖"],
+];
 
+const piecesArr: Record<string, string> = {
+  BR: "♜",
+  BN: "♞",
+  BB: "♝",
+  BP: "♟",
+  BQ: "♚",
+  BK: "♛",
+
+  WR: "♖",
+  WN: "♘",
+  WB: "♝",
+  WP: "♗",
+  WQ: "♔",
+  WK: "♕",
+
+  _: "*",
+};
 
 export default () => {
-    const [isWhiteTurn, setIsWhiteTurn] = useState(true);
-    const Col = [];
+  const board = [
+    // ["WR", "WN", "WB", "WK", "WQ", "WB", "WN", "WR"],
+    // ["WP", "WP", "WP", "WP", "WP", "WP", "WP", "WP"],
+    [null, "WN", null, "WK", null, null, "WN", null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null],
+    [null, "BN", null, "BK", null, null, "BN", null],
+    // ["BP", "BP", "BP", "BP", "BP", "BP", "BP", "BP"],
+    // ["BR", "BN", "BB", "BK", "BQ", "BB", "BN", "BR"],
+  ];
 
-    const getValidMove = (col: Number, row: Number, cPos: any) => {
-        console.log(cPos, col, row, (cPos[0] + 1 === col || cPos[0] - 1 === col || cPos[0] === col) );
-        return true;
-        return (cPos[0] + 1 === col || cPos[0] - 1 === col || cPos[0] === col) && 
-            (cPos[1] + 1 === row || cPos[1] - 1 === row || cPos[1] === row);
+  const PIECE_MOVEMENT: Record<string, Function> = {
+    WK: (piece: string, row: number, col: number) => handleMovement(piece, row, col),
+    BK: (piece: string, row: number, col: number) => handleMovement(piece, row, col),
+  };
+
+  const handleMovement = (piece: string, row: number, col: number) => {
+    switch (piece) {
+      case "WK":
+      case "BK":
+        kingMovement(row, col);
+        setSelected(null);
+        setSelectedPiece("");
+        break;
     }
+  };
 
-    const handleOnClick = (e: any) => {
-        const col = e.target.getAttribute("data-colcount");
-        const row = e.target.getAttribute("data-rowcount");
-        // console.log(isWhiteTurn?"W":"B", col, row);
-        if (isWhiteTurn && getValidMove(col, row, wKingPosition)) {
-            setWKingPosition([col, row])
-        } else if (getValidMove(col, row, bKingPosition)) {
-            setBKingPosition([col, row])
+  const [chessBoard, setChessBoard] = useState<(string | null)[][]>(board);
+  const [isWTurn, setIsWTurn] = useState(true);
+  const [wKpos, setWKPos] = useState([0, 3]);
+  const [bKpos, setBKPos] = useState([7, 3]);
+  const [selected, setSelected] = useState<null | [number, number]>(null);
+  const [selectedPiece, setSelectedPiece] = useState("");
+
+  const kingMovement = (row: number, col: number) => {
+    const _chessBoard = chessBoard.map((row) => [...row]);
+    const currPos = isWTurn ? wKpos : bKpos;
+    const currSymbol = isWTurn ? "WK" : "BK";
+    if (isValidMove(selectedPiece, row, col)) {
+      _chessBoard[currPos[0]][currPos[1]] = null;
+      _chessBoard[row][col] = currSymbol;
+      isWTurn ? setWKPos([row, col]) : setBKPos([row, col]);
+      setIsWTurn(!isWTurn);
+      setChessBoard(_chessBoard);
+    }
+  };
+
+  const isValidMove = (piece: string, r: number, c: number) => {
+    const [cRow, cCol] = piece === "WK" ? wKpos : bKpos;
+    const [eRow, eCol] = piece === "WK" ? bKpos : wKpos;
+
+    const validMove = Math.abs(cCol - c) < 2 && Math.abs(cRow - r) < 2;
+    const enemyValidMove = Math.abs(eCol - c) < 2 && Math.abs(eRow - r) < 2;
+
+    return validMove && !enemyValidMove;
+  };
+
+  const selectPiece = (piece: string, row: number, col: number) => {
+    // if prev selected are same
+    const [pSelRow, pSelCol] = selected ? selected : [-1, -1];
+    if (pSelRow === row && pSelCol === col) {
+      setSelected(null);
+      setSelectedPiece("");
+    } else {
+      setSelected([row, col]);
+      setSelectedPiece(piece);
+    }
+  };
+
+  const handleOnClick = (
+    row: number,
+    col: number,
+    event: React.MouseEvent<HTMLDivElement, MouseEvent>,
+  ) => {
+    // First select the pieces
+    const _selectedPiece = chessBoard[row][col];
+    if (isWTurn) {
+      if (_selectedPiece && /W/.test(_selectedPiece)) {
+        selectPiece(_selectedPiece, row, col);
+      } else {
+        const movementFn = PIECE_MOVEMENT[selectedPiece];
+        movementFn && movementFn(selectedPiece, row, col);
+      }
+    } else {
+      if (_selectedPiece && /B/.test(_selectedPiece)) {
+        selectPiece(_selectedPiece, row, col);
+      } else {
+        const movementFn = PIECE_MOVEMENT[selectedPiece];
+        movementFn && movementFn(selectedPiece, row, col);
+      }
+    }
+  };
+
+  const Chess = chessBoard.map((row, rowIndex: number) => (
+    <div style={{ display: "flex" }} key={rowIndex}>
+      {row.map((col, colIndex: number) => {
+        const [sRow, sCol] = selected ? selected : [-1, -1];
+        const isSelected = sRow === rowIndex && sCol === colIndex;
+        const isBlack = (colIndex + rowIndex) % 2;
+        let isHighlightedTarge = false;
+
+        if (selectedPiece && col === null) {
+          if (selectedPiece === "WK" || selectedPiece === "BK") {
+            isHighlightedTarge = isValidMove(selectedPiece, rowIndex, colIndex);
+          }
         }
 
-        setIsWhiteTurn(!isWhiteTurn);
-        // e.target.innerText = "♔";
-    }
+        let backgroundColor = isSelected
+          ? isBlack
+            ? "#4d67a3"
+            : "#d7d0d0"
+          : isBlack
+            ? "#6F85B9"
+            : "#eeeeee";
+        if (isHighlightedTarge) {
+          backgroundColor = isBlack ? "#8ca0d0" : "#d6caca";
+        }
 
-    const [bKingPosition, setBKingPosition] = useState([1, 5]);
-    const [wKingPosition, setWKingPosition] = useState([8, 4]);
-
-
-
-    for (let i = 1; i <= COUNT; i++) {
-        const Row = [];
-        for (let j = 1; j <= COUNT; j++) {
-            const isBKing = bKingPosition[0] == i && bKingPosition[1] == j;
-            const isWKing = wKingPosition[0] == i && wKingPosition[1] == j;
-
-            Row.push(<div style={{
-                width: "50px",
-                height: "50px",
-                fontSize: "60px",
-                background: (j + i) % 2 ? "#fff" : "#7f7e30"
+        return (
+          <div
+            style={{
+              display: "inline-block",
+              fontSize: isSelected ? "58px" : "55px",
+              fontWeight: isSelected ? "bold" : "normal",
+              width: "60px",
+              height: "60px",
+              textAlign: "center",
+              alignContent: "center",
+              cursor: "pointer",
+              backgroundColor: backgroundColor,
             }}
-                onClick={handleOnClick}
-                data-rowcount={j}
-                data-colcount={i}
-            >{isBKing && BKing || isWKing && WKing}</div>)
-        }
-        Col.push(<div style={{
-            lineHeight: "28px",
-            display: "flex",
-            alignItems: 'center',
-            flexDirection: "row",
-        }} >{Row}</div>);
-    }
-    return <div style={{
-        display: 'inline-block',
-        textAlign: 'center',
-        border: "5px solid #c639dc"
-    }}>{Col}</div>
-}
+            key={`${rowIndex}-${colIndex}`}
+            onClick={(event: React.MouseEvent<HTMLDivElement, MouseEvent>) =>
+              handleOnClick(rowIndex, colIndex, event)
+            }
+          >
+            {col !== null ? piecesArr[col] : ""}
+          </div>
+        );
+      })}
+    </div>
+  ));
+
+  return (
+    <div
+      style={{
+        border: "10px solid #000",
+        display: "inline-block",
+      }}
+    >
+      {Chess}
+    </div>
+  );
+};
