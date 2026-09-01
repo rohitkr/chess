@@ -1,0 +1,45 @@
+.chess {
+  height: 100vh;
+  background-color: rgb(186, 207, 225);
+  font-size: 60px;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  padding: 20px;
+  user-select: none;
+}
+.chess-container {
+  border: 2px solid #555;
+  border-radius: 12px;
+  display: inline-block;
+}
+.chess-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 70px);
+  grid-template-rows: repeat(8, 70px);
+}
+.chess-grid .chess-cell:hover {
+  /* transform: scale(1.1); */
+}
+.chess-grid .chess-cell.dark {
+  background-color: rgb(47, 114, 131);
+}
+.chess-grid .chess-cell.light {
+  background-color: rgb(124, 169, 208);
+}
+.chess-grid .chess-cell.dark.active {
+  transform: scale(1.1);
+  background-color: rgb(36, 95, 109);
+}
+.chess-grid .chess-cell.light.active {
+  transform: scale(1.1);
+  background-color: rgb(103, 145, 182);
+}
+.chess-grid .chess-cell.dark.highlight {
+  /* transform: scale(1.1); */
+  background-color: rgb(29, 80, 93);
+}
+.chess-grid .chess-cell.light.highlight {
+  /* transform: scale(1.1); */
+  background-color: rgb(103, 145, 182);
+}
